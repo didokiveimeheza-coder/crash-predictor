@@ -1,0 +1,49 @@
+
+name: Build CRASH PREDICTOR AI APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'CRASH_PREDICTOR_AI_MOBILE_BUILD.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract project
+        run: unzip -o CRASH_PREDICTOR_AI_MOBILE_BUILD.zip
+
+      - name: Prepare Android project
+        working-directory: crash_predictor_ai
+        run: flutter create --platforms=android .
+
+      - name: Download dependencies
+        working-directory: crash_predictor_ai
+        run: flutter pub get
+
+      - name: Build APK
+        working-directory: crash_predictor_ai
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CRASH-PREDICTOR-AI-APK
+          path: crash_predictor_ai/build/app/outputs/flutter-apk/app-release.apk
